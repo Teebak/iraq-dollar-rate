@@ -828,4 +828,29 @@ h1, h2, h3, p {
   .panel.gold { max-width: 560px; margin-inline: auto; }
 
   .footer { max-width: 640px; margin-inline: auto; }
+
+  // No fixed share bar here: copy and save live in the header instead.
+  .page { padding-bottom: 40px; }
+
+  .toast { bottom: 32px; }
+}
+
+// Desktop header actions (copy rate, save image); same glass as the status pill.
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 12px;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease-out);
+
+  &:hover { background: rgb(255 255 255 / 16%); }
+  &:disabled { opacity: 0.6; cursor: default; }
+  app-icon { width: 16px; height: 16px; color: var(--tint); }
+  .spin { animation: spin 0.9s linear infinite; }
 }

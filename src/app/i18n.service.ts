@@ -54,6 +54,9 @@ const ar = {
   refresh: 'تحديث الآن',
   share: (city: string) => `مشاركة سعر ${city}`,
   copied: 'تم نسخ السعر',
+  copyFailed: 'تعذّر النسخ',
+  copyRate: 'نسخ السعر',
+  saveImage: 'حفظ الصورة',
   shareText: (city: string, sell: string, buy: string, time: string) =>
     `💵 سعر الدولار في ${city}\nالبيع: ${sell} دينار لكل 100$\nالشراء: ${buy} دينار لكل 100$\n🕒 ${time}`,
   switchLang: 'English',
@@ -132,6 +135,9 @@ const en: Dict = {
   refresh: 'Refresh now',
   share: (city: string) => `Share ${city} rate`,
   copied: 'Rate copied',
+  copyFailed: "Couldn't copy",
+  copyRate: 'Copy rate',
+  saveImage: 'Save image',
   shareText: (city: string, sell: string, buy: string, time: string) =>
     `💵 Dollar rate in ${city}\nSell: ${sell} IQD per $100\nBuy: ${buy} IQD per $100\n🕒 ${time}`,
   switchLang: 'العربية',

@@ -12,6 +12,7 @@ import { TrendChartComponent } from './trend-chart.component';
 import { IconComponent } from './icon.component';
 import { AlertSheetComponent } from './alert-sheet.component';
 import { ShareService } from './share.service';
+import { RateCard, drawRateCard } from './rate-card';
 import { SourceStatusService } from './source-status.service';
 import { StatsService } from './stats.service';
 import { IQWEALTH_URL, IqwealthService } from './iqwealth.service';
@@ -288,27 +289,13 @@ export class App implements OnInit {
     const a = this.active();
     if (!a || this.sharing()) return;
     const t = this.i18n.t();
-    const one = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
-    const hundred = (n: number) => Math.round(n * 100).toLocaleString('en-US');
-    const time = this.rates.lastUpdated()?.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) ?? '';
-    const text = t.shareText(this.activeName(), hundred(a.market.sell), hundred(a.market.buy), time);
+    const text = this.shareText(a);
     this.tg.haptic('medium');
 
     // Rate card image first; plain text if images can't be shared here.
     this.sharing.set(true);
     try {
-      const result = await this.shareSvc.shareImage(a.market.key, {
-        dir: this.i18n.dir(),
-        title: t.brand,
-        date: this.today(),
-        cityName: this.activeName(),
-        photoUrl: a.city.photo,
-        tint: a.city.tint,
-        sell: { label: t.sellShort, price: one(a.market.sell), per100: t.per100Line(hundred(a.market.sell)) },
-        buy: { label: t.buyShort, price: one(a.market.buy), per100: t.per100Line(hundred(a.market.buy)) },
-        footerStart: '@ShkadDollarBot',
-        footerEnd: `iraqborsa.com · ${time}`,
-      }, `${text}\n${SHARE_URL}`);
+      const result = await this.shareSvc.shareImage(a.market.key, this.rateCard(a), `${text}\n${SHARE_URL}`);
       if (result !== 'unavailable') return;
     } catch (err) {
       console.warn('image share failed, falling back to text', err);
@@ -318,6 +305,60 @@ export class App implements OnInit {
 
     const result = await this.tg.share(text, SHARE_URL);
     if (result === 'copied') this.showToast(t.copied);
+  }
+
+  /** Desktop: copy the rate as text with the Mini App link. */
+  protected async copyRate(): Promise<void> {
+    const a = this.active();
+    if (!a) return;
+    try {
+      await navigator.clipboard.writeText(`${this.shareText(a)}\n${SHARE_URL}`);
+      this.showToast(this.i18n.t().copied);
+    } catch {
+      this.showToast(this.i18n.t().copyFailed);
+    }
+  }
+
+  /** Desktop: download the same rate card image the phone share sends. */
+  protected async saveImage(): Promise<void> {
+    const a = this.active();
+    if (!a || this.sharing()) return;
+    this.sharing.set(true);
+    try {
+      const url = URL.createObjectURL(await drawRateCard(this.rateCard(a)));
+      const link = Object.assign(document.createElement('a'), { href: url, download: `shkad-dollar-${a.city.photo.replace(/^.*\/|\.\w+$/g, '')}.jpg` });
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } finally {
+      this.sharing.set(false);
+    }
+  }
+
+  private shareText(a: CityCard): string {
+    const hundred = (n: number) => Math.round(n * 100).toLocaleString('en-US');
+    return this.i18n.t().shareText(this.activeName(), hundred(a.market.sell), hundred(a.market.buy), this.shareTime());
+  }
+
+  private shareTime(): string {
+    return this.rates.lastUpdated()?.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) ?? '';
+  }
+
+  private rateCard(a: CityCard): RateCard {
+    const t = this.i18n.t();
+    const one = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    const hundred = (n: number) => Math.round(n * 100).toLocaleString('en-US');
+    return {
+      dir: this.i18n.dir(),
+      title: t.brand,
+      date: this.today(),
+      cityName: this.activeName(),
+      photoUrl: a.city.photo,
+      tint: a.city.tint,
+      sell: { label: t.sellShort, price: one(a.market.sell), per100: t.per100Line(hundred(a.market.sell)) },
+      buy: { label: t.buyShort, price: one(a.market.buy), per100: t.per100Line(hundred(a.market.buy)) },
+      footerStart: '@ShkadDollarBot',
+      footerEnd: `iraqborsa.com · ${this.shareTime()}`,
+    };
   }
 
   private showToast(message: string): void {

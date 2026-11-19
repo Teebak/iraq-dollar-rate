@@ -15,6 +15,14 @@
       <p class="today">{{ today() }}</p>
     </div>
     <div class="topbar-actions">
+      @if (wide() && active() && tab() === 'usd') {
+        <button type="button" class="action glass" (click)="copyRate()">
+          <app-icon name="copy" /><span>{{ t.copyRate }}</span>
+        </button>
+        <button type="button" class="action glass" (click)="saveImage()" [disabled]="sharing()">
+          <app-icon [name]="sharing() ? 'refresh' : 'download'" [class.spin]="sharing()" /><span>{{ t.saveImage }}</span>
+        </button>
+      }
       <button type="button" class="status glass" (click)="refresh()" [attr.aria-label]="t.refresh"
               [class.error]="rates.error()" [class.stale]="!!rates.staleSince()" [class.loading]="rates.loading()">
         @if (rates.loading()) {
@@ -253,7 +261,7 @@
 }
 
 <!-- Our own share button (Telegram's native bottom button can't show an icon). -->
-@if (active() && tab() === 'usd') {
+@if (active() && tab() === 'usd' && !wide()) {
   <div class="share-bar">
     <button type="button" class="share-btn" (click)="share()" [disabled]="sharing()">
       <app-icon [name]="sharing() ? 'refresh' : 'share'" [class.spin]="sharing()" />

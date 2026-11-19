@@ -42,7 +42,7 @@ Cards and panels use a 16px radius, the quote panel 14px, and controls 12px (seg
 - **Icons**: Lucide geometry, 2px stroke (`icon.component.ts`). No emoji or Unicode glyphs in the UI.
 
 ## Desktop (≥900px)
-In a normal browser at 900px or wider (`WIDE_QUERY` in `app.ts`), the page widens to 1120px. The three city cards sit side by side; clicking one makes it active (2px ring in its tint, others at 60% opacity, no parallax) and the dots are hidden. The converter and the trend panel share a row (1 : 1.35), the gold panel is centred at 560px, and the alert sheet becomes a centred dialog. Below 900px everything stays as on phones.
+In a normal browser at 900px or wider (`WIDE_QUERY` in `app.ts`), the page widens to 1120px. The three city cards sit side by side; clicking one makes it active (2px ring in its tint, others at 60% opacity, no parallax) and the dots are hidden. The converter and the trend panel share a row (1 : 1.35), the gold panel is centred at 560px, and the alert sheet becomes a centred dialog. The fixed bottom share button is replaced by two glass buttons in the header: «نسخ السعر» (copies the rate text and Mini App link) and «حفظ الصورة» (downloads the rate card image as shkad-dollar-<city>.jpg). Below 900px everything stays as on phones.
 
 ## Motion
 - **Swipe**: the backdrop cross-fades over 0.9s, `--tint` transitions, and the photo parallax follows the scroll. Each new city triggers a selection haptic.
