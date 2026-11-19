@@ -244,3 +244,9 @@ h3 {
 @keyframes fade {
   from { opacity: 0; }
 }
+
+// Desktop: a centred dialog instead of a bottom sheet.
+@media (min-width: 900px) {
+  :host { align-items: center; }
+  .sheet { border-radius: 20px; }
+}

@@ -120,7 +120,8 @@
     </nav>
 
     @if (active(); as a) {
-      <section class="panel glass converter" [class.off]="tab() === 'gold'">
+      <div class="panels" [class.off]="tab() === 'gold'">
+      <section class="panel glass converter">
         <h3>{{ t.converter }}</h3>
         <div class="segmented" role="radiogroup">
           <button type="button" role="radio" [attr.aria-checked]="have() === 'usd'" [class.on]="have() === 'usd'"
@@ -155,7 +156,7 @@
         </p>
       </section>
 
-      <section class="panel glass trend" [class.off]="tab() === 'gold'">
+      <section class="panel glass trend">
         <div class="panel-head">
           <h3>{{ t.trend }}</h3>
           <div class="range" role="radiogroup" [attr.aria-label]="t.trend">
@@ -206,6 +207,7 @@
           <p class="empty">{{ t.trendLoading }}</p>
         }
       </section>
+      </div>
 
       @if (iq.gold(); as g) {
         <section class="panel glass gold" [class.off]="tab() === 'usd'">

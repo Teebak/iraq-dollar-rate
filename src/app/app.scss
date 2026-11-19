@@ -785,3 +785,47 @@ h1, h2, h3, p {
   from { background-position: 150% 0, 0 0; }
   to { background-position: -100% 0, 0 0; }
 }
+
+// ── Desktop (≥900px, matches WIDE_QUERY in app.ts) ───────────
+// The three cities sit side by side and a click picks one; converter and trend share a row below.
+@media (min-width: 900px) {
+  .page { max-width: 1120px; padding-top: 24px; }
+
+  .tabs { max-width: 360px; }
+
+  .rail {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .city-card {
+    opacity: 0.6;
+    transition: opacity 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
+
+    &:hover { opacity: 0.85; }
+
+    &.active {
+      opacity: 1;
+      box-shadow: 0 0 0 2px var(--card-tint);
+    }
+  }
+
+  .pager { display: none; }
+
+  .panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    align-items: start;
+    gap: 16px;
+    margin: 16px 16px 0;
+
+    .panel { margin: 0; }
+  }
+
+  .panel.gold { max-width: 560px; margin-inline: auto; }
+
+  .footer { max-width: 640px; margin-inline: auto; }
+}

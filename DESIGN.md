@@ -41,6 +41,9 @@ Cards and panels use a 16px radius, the quote panel 14px, and controls 12px (seg
 - **Gold panel**: a glass panel after the trend: headed «دينار للمثقال»: 21K as a large tile (price 30/700), then 24/22/18 as compact rows with hairlines (karat in gold `#e9c46a`, yesterday's change in up/down colours), a «عيار 21 في المحلات» row with Iraqi and Gulf shop ranges, and a dated note crediting IQWealth.
 - **Icons**: Lucide geometry, 2px stroke (`icon.component.ts`). No emoji or Unicode glyphs in the UI.
 
+## Desktop (≥900px)
+In a normal browser at 900px or wider (`WIDE_QUERY` in `app.ts`), the page widens to 1120px. The three city cards sit side by side; clicking one makes it active (2px ring in its tint, others at 60% opacity, no parallax) and the dots are hidden. The converter and the trend panel share a row (1 : 1.35), the gold panel is centred at 560px, and the alert sheet becomes a centred dialog. Below 900px everything stays as on phones.
+
 ## Motion
 - **Swipe**: the backdrop cross-fades over 0.9s, `--tint` transitions, and the photo parallax follows the scroll. Each new city triggers a selection haptic.
 - **Price change**: numbers roll over 700ms (ease-out-quart), a light sweep passes over the quote panel, and Telegram plays a warning haptic.

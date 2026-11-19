@@ -22,6 +22,7 @@ type Have = 'usd' | 'iqd';
 const SHARE_URL = 'https://t.me/ShkadDollarBot/rates';
 const CHROME_COLOR = '#0b0f14';
 const DEFAULT_TINT = CITIES[0].tint;
+const WIDE_QUERY = '(min-width: 900px)';
 
 interface CityCard { market: Market; city: City }
 
@@ -57,6 +58,9 @@ export class App implements OnInit {
     const a = this.active();
     return a ? this.i18n.marketLabel(a.market.key) : '';
   });
+
+  /** Desktop layout: the three cities sit side by side and a click picks one (no swiping). Matches app.scss. */
+  protected readonly wide = signal(typeof matchMedia === 'function' && matchMedia(WIDE_QUERY).matches);
 
   /** Per-card offset from the rail's centre (-1…1), drives the photo parallax. */
   protected readonly offsets = signal<number[]>([]);
@@ -162,7 +166,13 @@ export class App implements OnInit {
       if (this.cardEls().length) requestAnimationFrame(() => this.measure());
     });
 
-    afterNextRender(() => window.addEventListener('resize', () => this.measure(), { passive: true }));
+    afterNextRender(() => {
+      window.addEventListener('resize', () => this.measure(), { passive: true });
+      matchMedia(WIDE_QUERY).addEventListener('change', e => {
+        this.wide.set(e.matches);
+        requestAnimationFrame(() => (e.matches ? this.measure() : this.goTo(this.activeIndex(), 'instant')));
+      });
+    });
   }
 
   ngOnInit(): void {
@@ -180,6 +190,11 @@ export class App implements OnInit {
   private measure(): void {
     const rail = this.rail()?.nativeElement;
     if (!rail) return;
+    // Side by side on desktop: no parallax, and the active city is whichever was clicked.
+    if (this.wide()) {
+      this.offsets.set(this.cardEls().map(() => 0));
+      return;
+    }
     const r = rail.getBoundingClientRect();
     const centre = r.left + r.width / 2;
     const offsets = this.cardEls().map(({ nativeElement: el }) => {
@@ -196,8 +211,15 @@ export class App implements OnInit {
     }
   }
 
-  protected goTo(index: number): void {
-    this.cardEls()[index]?.nativeElement.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+  protected goTo(index: number, behavior: ScrollBehavior = 'smooth'): void {
+    if (this.wide()) {
+      if (index !== this.activeIndex()) {
+        this.activeIndex.set(index);
+        this.tg.selection();
+      }
+      return;
+    }
+    this.cardEls()[index]?.nativeElement.scrollIntoView({ behavior, inline: 'start', block: 'nearest' });
   }
 
   protected refresh(): void {
