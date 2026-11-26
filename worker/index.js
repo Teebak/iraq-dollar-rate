@@ -24,6 +24,7 @@ import { maybePostChange } from './channel.js';
 import { ATTRIBUTION, goldSummary, officialRate, refreshIqwealth } from './iqwealth.js';
 
 const DAILY_CRON = '0 7 * * *';
+const TELEGRAM_SCRIPT = 'https://telegram.org/js/telegram-web-app.js';
 /** If ingest delivered prices this recently, a failed direct fetch isn't reported as an outage. */
 const INGEST_GRACE_MS = 12 * 60_000;
 
@@ -43,6 +44,7 @@ export default {
     const card = pathname.match(/^\/cards\/([a-f0-9]{32})\.jpg$/);
     if (card && (request.method === 'GET' || request.method === 'HEAD')) return serveCard(request, env, card[1]);
     if (pathname === '/telegram/webhook') return handleTelegram(request, env, ctx);
+    if (pathname === '/telegram-web-app.js') return telegramScript();
     return env.ASSETS.fetch(request);
   },
 
@@ -50,6 +52,23 @@ export default {
     ctx.waitUntil(runCron(event.cron, env).catch(err => console.error(`cron ${event.cron} failed:`, err.message)));
   },
 };
+
+/**
+ * Telegram's Mini App script, served from our own origin. telegram.org is blocked on some networks (including in
+ * Iraq), and a blocked render-blocking script kept the page blank for minutes. Cloudflare fetches and caches it;
+ * if even that fails we answer at once with an empty script, and the app runs as a plain web page.
+ */
+async function telegramScript() {
+  const headers = { 'Content-Type': 'application/javascript; charset=utf-8' };
+  try {
+    const res = await fetch(TELEGRAM_SCRIPT, { cf: { cacheTtl: 86_400, cacheEverything: true }, signal: AbortSignal.timeout(5_000) });
+    if (!res.ok) throw new Error(`telegram script: ${res.status}`);
+    return new Response(res.body, { headers: { ...headers, 'Cache-Control': 'public, max-age=3600' } });
+  } catch (err) {
+    console.error(err.message);
+    return new Response('/* telegram-web-app.js unavailable */', { headers: { ...headers, 'Cache-Control': 'no-store' } });
+  }
+}
 
 async function runCron(cron, env) {
   if (cron === DAILY_CRON) {
